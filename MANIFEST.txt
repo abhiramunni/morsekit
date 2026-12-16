@@ -1,0 +1,8 @@
+MorseKit publish manifest
+index.html 45089 bytes, 556 lines
+README.md 2809 bytes
+morsekit-hero.webp 57946 bytes
+morsekit-flatlay.webp 109564 bytes
+qa-test.js 8656 bytes
+favicon.svg, 404.html, robots.txt, .nojekyll, LICENSE
+QA: 68/68 jsdom assertions, node --check OK
