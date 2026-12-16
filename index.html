@@ -374,3 +374,50 @@ var TARGETS=[
  {w:"HELLO",h:"The friendly opener. Listen for the four quick dots of H."},
  {w:"CQ",h:"Calling any station - the radio way of saying is anyone out there?"},
  {w:"73",h:"Best regards, in operator shorthand. Numbers are five signals each."},
+ {w:"DE",h:"Means from - as in SOS DE ship name. Short and sweet."},
+ {w:"OK",h:"All correct. The word every operator loves to receive."},
+ {w:"YES",h:"Three letters, one clear answer."},
+ {w:"LOVE",h:"Send it to someone. Dots and dashes can be romantic too."},
+ {w:"INDIA",h:"Nine dits and dahs for home."},
+ {w:"RADIO",h:"The medium that kept Morse alive for a century."}];
+var targetIdx=0;
+function renderTarget(){
+ var t=TARGETS[targetIdx];
+ $("#targetWord").textContent=t.w;
+ $("#targetMorse").textContent=encode(t.w);
+ $("#targetHint").textContent=t.h;
+ $("#targetVerdict").className="verdict";
+}
+$("#targetNext").addEventListener("click",function(){targetIdx=(targetIdx+1)%TARGETS.length;renderTarget();tap.letters=[];tap.current="";renderTap()});
+$("#targetHear").addEventListener("click",function(){playText(TARGETS[targetIdx].w)});
+$("#targetCheck").addEventListener("click",function(){
+ commitLetter();
+ var got=tapDecoded().replace(/\s/g,""),want=TARGETS[targetIdx].w;
+ var v=$("#targetVerdict");v.className="verdict show "+(got===want?"good":"bad");
+ if(got===want){state.targetScore++;save();renderStats();
+  v.textContent="Received loud and clear. You sent "+want+" perfectly. Tap New word for the next one.";}
+ else if(!got){v.textContent="Nothing sent yet. Tap the brass key: quick for dot, hold for dash.";}
+ else{v.textContent="The station read "+got+", but the word is "+want+" ("+encode(want)+"). Clear and try again - slow and steady.";}
+});
+/* translator */
+function renderTranslate(){
+ var text=$("#plainIn").value;
+ var morse=encode(text);
+ $("#morseOut").textContent=morse||"Type words on the left and the signal appears here.";
+ var letters=text.toUpperCase().split("").filter(function(c){return CODE[c]}).length;
+ var marks=morse.split("").filter(function(c){return c==="."||c==="-"}).length;
+ var secs=(playDuration(morse)/1000).toFixed(1);
+ $("#morseMeta").textContent=letters?letters+" characters, "+marks+" dots and dashes, about "+secs+" seconds to send at "+$("#wpm").value+" WPM.":
+  "Tip: letters, numbers and . , ? ! / work here.";
+ var unit=unitMs();
+ $("#wpmBadge").textContent=$("#wpm").value+" WPM";
+ $("#wpmNote").textContent=$("#wpm").value+" words per minute. One dot lasts "+unit+" ms, one dash "+(unit*3)+" ms.";
+}
+function playDuration(morse){
+ var unit=unitMs(),t=0;
+ String(morse||"").split(" / ").forEach(function(word){
+  word.split(" ").filter(Boolean).forEach(function(sym){
+   sym.split("").forEach(function(mark){t+=(mark==="."?unit:unit*3)+unit});
+   t+=unit*2;});
+  t+=unit*4;});
+ return t;
