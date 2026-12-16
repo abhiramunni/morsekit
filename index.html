@@ -421,3 +421,50 @@ function playDuration(morse){
    t+=unit*2;});
   t+=unit*4;});
  return t;
+}
+$("#plainIn").addEventListener("input",renderTranslate);
+$("#wpm").addEventListener("input",renderTranslate);
+$("#playBtn").addEventListener("click",function(){var m=encode($("#plainIn").value);if(m)playMorse(m);else toast("Type some words first.")});
+$("#stopBtn").addEventListener("click",stopPlay);
+$("#decodeBtn").addEventListener("click",function(){
+ var out=decode($("#morseIn").value);
+ $("#decodeOut").textContent=out?("It reads: "+out):"Paste dots and dashes above - for example ... --- ...";
+ if(out){$("#plainIn").value=out;renderTranslate()}
+});
+function copyText(text,msg){
+ function done(){toast(msg)}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback()})}
+ else fallback();
+ function fallback(){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy")}catch(e){}document.body.removeChild(ta);done()}
+}
+$("#copyMorse").addEventListener("click",function(){copyText(encode($("#plainIn").value),"Morse copied. Paste it anywhere.")});
+/* saved messages */
+function renderMsgs(){
+ $("#msgList").innerHTML=state.msgs.length?state.msgs.map(function(m,i){
+  return '<div class="msg"><div class="grow"><b>'+esc(m.text)+'</b>'+(m.sample?' <span class="helper">(sample)</span>':"")+
+  '<div class="code">'+esc(encode(m.text))+'</div></div>'+
+  '<button class="iconBtn" data-play="'+i+'">Play</button>'+
+  '<button class="iconBtn" data-load="'+i+'">Load</button>'+
+  '<button class="iconBtn" data-del="'+i+'">Delete</button></div>'}).join(""):
+  '<p class="helper">No saved messages yet. Type something above and tap Save message.</p>';
+ Array.prototype.forEach.call(document.querySelectorAll("[data-play]"),function(b){b.addEventListener("click",function(){playText(state.msgs[Number(b.getAttribute("data-play"))].text)})});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-load]"),function(b){b.addEventListener("click",function(){$("#plainIn").value=state.msgs[Number(b.getAttribute("data-load"))].text;renderTranslate();toast("Loaded into the translator.")})});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-del]"),function(b){b.addEventListener("click",function(){state.msgs.splice(Number(b.getAttribute("data-del")),1);save();renderMsgs();renderStats()})});
+}
+$("#saveMsg").addEventListener("click",function(){
+ var text=$("#plainIn").value.trim().toUpperCase();
+ if(!text){toast("Type a message first.");return}
+ state.msgs.unshift({text:text,sample:false});save();renderMsgs();renderStats();toast("Saved. It stays in this browser.");
+});
+$("#removeSamples").addEventListener("click",function(){
+ var before=state.msgs.length;
+ state.msgs=state.msgs.filter(function(m){return !m.sample});state.samples=false;save();renderMsgs();renderStats();
+ toast(before>state.msgs.length?"Sample messages removed. Yours are untouched.":"No samples left to remove.");
+});
+var eraseArmed=false;
+$("#eraseAll").addEventListener("click",function(){
+ if(!eraseArmed){eraseArmed=true;this.textContent="Tap again to erase all";setTimeout(function(){eraseArmed=false;$("#eraseAll").textContent="Erase everything"},3000);return}
+ state={learned:[],best:0,tapped:0,targetScore:0,seen:true,samples:false,msgs:[]};
+ eraseArmed=false;this.textContent="Erase everything";
+ save();renderMsgs();renderStats();renderChart();tap.letters=[];tap.current="";renderTap();
