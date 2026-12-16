@@ -45,7 +45,6 @@ section{margin-top:54px}.secHead{max-width:720px}.secHead h2{font-size:clamp(30p
 .keyLamp.on{background:var(--amber);box-shadow:0 0 34px 10px rgba(232,163,61,.75)}
 #tapKey{width:min(340px,80vw);height:150px;border-radius:26px;border:0;background:linear-gradient(180deg,#e8b25c,#a9712f);color:#2b1a12;font-family:Fraunces,serif;font-size:26px;font-weight:800;box-shadow:0 14px 0 #6e4517,0 26px 40px rgba(0,0,0,.45);transition:transform .06s,box-shadow .06s;touch-action:none;user-select:none;-webkit-user-select:none}
 #tapKey.down{transform:translateY(10px);box-shadow:0 4px 0 #6e4517,0 14px 26px rgba(0,0,0,.45)}
-
 .keyHint{color:#e9c793;font-size:14px;margin-top:16px;line-height:1.55}
 .tapeOut{font-family:"IBM Plex Mono",monospace;font-size:clamp(20px,3.4vw,30px);letter-spacing:.18em;background:#170c04;border:1px solid #6e4517;border-radius:16px;padding:18px;min-height:72px;word-break:break-all;color:#ffd98a}
 .decodedOut{font-family:Fraunces,serif;font-size:clamp(26px,4vw,38px);letter-spacing:.14em;min-height:52px;margin-top:12px;color:#fff6e6;word-break:break-all}
@@ -93,3 +92,50 @@ textarea:focus,input[type=text]:focus{outline:3px solid #f0cf96;border-color:var
 .progressWrap{background:#efe2c8;border-radius:99px;height:16px;overflow:hidden;margin-top:12px}
 .progressFill{height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--terra));border-radius:99px;transition:width .6s}
 footer{margin-top:64px;background:var(--dark);color:#e9c793;border-radius:24px;padding:34px;text-align:center;line-height:1.7}
+footer b{color:#fff6e6;font-family:Fraunces,serif;font-size:24px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,90px);background:var(--dark);color:#fff3df;padding:14px 22px;border-radius:99px;font-weight:700;z-index:70;transition:transform .35s;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+#coach{position:fixed;inset:0;z-index:65;background:rgba(24,12,4,.72);display:none;place-items:center;padding:20px}
+#coach.show{display:grid}.coachCard{background:var(--ivory);border-radius:26px;padding:34px;max-width:480px;text-align:center;box-shadow:var(--shadow)}
+.coachCard h3{font-size:30px;margin:12px 0}.coachCard p{color:var(--muted);line-height:1.65}
+.coachDots{display:flex;gap:8px;justify-content:center;margin:18px 0}.coachDots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.coachDots i.on{background:var(--terra)}
+@media(max-width:820px){.split{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.heroCopy{padding:28px}.nav nav{display:none}.quizOpts{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){.heroImg,.flatImg,.tapeTrack,.introSignal i{animation:none}}
+</style></head><body>
+<div id="intro" role="button" aria-label="Skip intro"><div>
+<div class="introSignal"><i class="d"></i><i class="d"></i><i class="d"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="d"></i><i class="d"></i><i class="d"></i></div>
+<h1 class="introWord"><span>M</span><span>o</span><span>r</span><span>s</span><span>e</span><span>K</span><span>i</span><span>t</span></h1>
+<p>Tap. Listen. Decode. Tap anywhere to skip.</p><div class="bar"><i></i></div>
+</div></div>
+<header><div class="nav"><div class="logo">Morse<b>Kit</b></div><nav>
+<a href="#key">Tap key</a><a href="#translate">Translator</a><a href="#quiz">Listen quiz</a><a href="#chart">Letter chart</a><a href="#signals">Signals</a><a href="#guides">Guides</a>
+</nav></div></header>
+<div class="wrap">
+<div class="hero"><img class="heroImg" src="morsekit-hero.webp" alt="A brass Morse telegraph key on a wooden desk at golden hour" onerror="this.style.display='none'">
+<div class="heroShade"></div><div class="heroCopy">
+<div class="eyebrow">The telegraph office, in your pocket</div>
+<h1>Three dots. Three dashes. One message that saves lives.</h1>
+<p>Morse code is just short and long signals - yet it has crossed oceans, guided ships and still works when nothing else does. Learn it here by tapping, listening and decoding. No signup, everything stays on your phone.</p>
+<div class="heroBtns"><a href="#key"><button class="btn">Try the tap key</button></a><button class="btn ghost" id="heroSos">Hear SOS</button></div>
+</div></div>
+<div class="tape" aria-hidden="true"><span class="tapeTrack" id="tapeTrack"></span></div>
+<div class="stats">
+<div class="stat"><b id="statLearned">0/36</b><span>Letters and numbers heard</span></div>
+<div class="stat"><b id="statBest">0</b><span>Best quiz streak</span></div>
+<div class="stat"><b id="statTapped">0</b><span>Signals you have tapped</span></div>
+<div class="stat"><b id="statSaved">0</b><span>Saved messages</span></div>
+</div>
+<section id="key"><div class="secHead"><div class="eyebrow">Station 1 - Send</div>
+<h2>The tap key</h2><p>Press and hold the brass key. A quick press is a <b>dot</b>, a longer hold is a <b>dash</b>. Pause and MorseKit reads the letter for you. You can also hold the spacebar. Plain and simple: short = dot, long = dash.</p></div>
+<div class="split">
+<div class="keyConsole">
+<div class="keyLamp" id="keyLamp"></div>
+<button id="tapKey" aria-label="Morse tap key, press and hold">HOLD TO SEND</button>
+<p class="keyHint">Quick tap = dot &nbsp;|&nbsp; Hold = dash &nbsp;|&nbsp; Pause = letter done</p>
+<div class="tapeOut" id="tapMorse">Your signal will appear here</div>
+<div class="decodedOut" id="tapText">-</div>
+<div class="rowBtns center">
+<button class="btn small ghost" id="tapSpace">Word space</button>
+<button class="btn small ghost" id="tapBack">Delete letter</button>
+<button class="btn small ghost" id="tapClear">Clear</button>
+<button class="btn small" id="tapPlay">Play it back</button>
