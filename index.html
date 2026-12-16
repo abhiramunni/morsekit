@@ -139,3 +139,50 @@ footer b{color:#fff6e6;font-family:Fraunces,serif;font-size:24px}
 <button class="btn small ghost" id="tapBack">Delete letter</button>
 <button class="btn small ghost" id="tapClear">Clear</button>
 <button class="btn small" id="tapPlay">Play it back</button>
+</div></div>
+<div class="card targetCard">
+<div class="eyebrow">Send this word</div>
+<div class="targetWord" id="targetWord">SOS</div>
+<div class="targetMorse" id="targetMorse">... --- ...</div>
+<p class="helper" id="targetHint">The most famous signal in the world. Three dots, three dashes, three dots.</p>
+<div class="verdict" id="targetVerdict"></div>
+<div class="rowBtns">
+<button class="btn small" id="targetCheck">Check my signal</button>
+<button class="btn small line" id="targetHear">Hear it first</button>
+<button class="btn small line" id="targetNext">New word</button>
+</div>
+<p class="helper" style="margin-top:18px">Words sent correctly: <b id="targetScore">0</b>. Start slow and steady - real operators care about clean spacing, not speed.</p>
+<div class="progressWrap"><div class="progressFill" id="learnFill"></div></div>
+<p class="helper" id="learnNote" style="margin-top:10px">Hear letters in the chart and quiz below to fill this bar.</p>
+</div></div></section>
+
+<section id="translate"><div class="secHead"><div class="eyebrow">Station 2 - Translate</div>
+<h2>Words into signals, signals into words</h2><p>Type plain words and get Morse. Or paste dots and dashes (one space between letters, a slash or three spaces between words) and read it back. Then press play and hear it like a radio operator.</p></div>
+<div class="split">
+<div class="card">
+<label for="plainIn">Your words</label>
+<textarea id="plainIn" rows="3">HELLO WORLD</textarea>
+<div class="sliderRow"><span class="helper" style="font-weight:800">Slow</span><input type="range" id="wpm" min="5" max="30" value="12" aria-label="Speed in words per minute"><span class="helper" style="font-weight:800">Fast</span><span class="wpmBadge" id="wpmBadge">12 WPM</span></div>
+<p class="helper" id="wpmNote">12 words per minute - a calm learning speed. One dot lasts 100 ms.</p>
+<div class="rowBtns">
+<button class="btn small" id="playBtn">Play sound</button>
+<button class="btn small line" id="stopBtn">Stop</button>
+<button class="btn small line" id="copyMorse">Copy Morse</button>
+<button class="btn small line" id="saveMsg">Save message</button>
+</div>
+<p class="helper" style="margin-top:14px">Watch the lamp while it plays:<span class="flashDot" id="flashDot"></span></p>
+</div>
+<div class="card">
+<label>Morse signal</label>
+<div class="morseOut" id="morseOut">.... . .-.. .-.. --- / .-- --- .-. .-.. -..</div>
+<p class="helper" id="morseMeta" style="margin-top:12px"></p>
+<label for="morseIn" style="margin-top:18px">Or decode Morse you received</label>
+<textarea id="morseIn" rows="2" placeholder="... --- ..."></textarea>
+<div class="rowBtns"><button class="btn small" id="decodeBtn">Decode it</button></div>
+<p class="helper" id="decodeOut" style="margin-top:14px;font-size:18px"></p>
+</div></div>
+<div class="card" style="margin-top:20px">
+<h3 style="font-size:26px">Saved messages</h3>
+<p class="helper">Keep favourite signals here. They live only in this browser.</p>
+<div class="msgList" id="msgList"></div>
+<div class="rowBtns"><button class="btn small line" id="copySummary">Copy my Morse summary</button>
