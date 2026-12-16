@@ -186,3 +186,50 @@ footer b{color:#fff6e6;font-family:Fraunces,serif;font-size:24px}
 <p class="helper">Keep favourite signals here. They live only in this browser.</p>
 <div class="msgList" id="msgList"></div>
 <div class="rowBtns"><button class="btn small line" id="copySummary">Copy my Morse summary</button>
+<button class="btn small line" id="removeSamples">Remove sample messages</button>
+<button class="btn small line" id="eraseAll">Erase everything</button></div>
+</div></section>
+
+<section id="quiz"><div class="secHead"><div class="eyebrow">Station 3 - Receive</div>
+<h2>The listening quiz</h2><p>Real Morse is learned by ear, not by eye. Press play, listen to the letter, then tap what you heard. Build a streak - that is how operators are made.</p></div>
+<div class="split">
+<div class="card" style="text-align:center">
+<button class="bigPlay" id="quizPlay">PLAY<br>LETTER</button>
+<p class="helper" style="margin-top:16px">Round <b id="quizRound">1</b> &nbsp;|&nbsp; Score <b id="quizScore">0</b> &nbsp;|&nbsp; Streak <b id="quizStreak">0</b></p>
+<div class="quizOpts" id="quizOpts"></div>
+<div class="verdict" id="quizVerdict"></div>
+<div class="rowBtns center"><button class="btn small" id="quizNext">Next letter</button></div>
+</div>
+<div class="card">
+<h3 style="font-size:26px">How to listen like a pro</h3>
+<p class="helper" style="margin-top:12px">Do not count dots and dashes in your head. Hear each letter as one little tune: <b>E</b> is a single "dit", <b>T</b> is a long "dah", <b>A</b> is "di-dah", <b>S</b> is "di-di-dit". Say the tune out loud, then answer.</p>
+<p class="helper" style="margin-top:12px">Stuck? Press play again - there is no penalty. Speed comes later; accuracy comes first. Even 5 minutes a day beats one long session a week.</p>
+<p class="helper" style="margin-top:12px">Best streak so far: <b id="quizBest">0</b>. Letters you get right light up gold in the chart below.</p>
+</div></div></section>
+
+<section id="chart"><div class="secHead"><div class="eyebrow">Station 4 - The chart</div>
+<h2>Every letter, every number</h2><p>Tap any card to hear it. Gold cards are letters your ears already know from the quiz or the chart itself.</p></div>
+<div class="chartGrid" id="chartGrid"></div></section>
+
+<section id="signals"><div class="secHead"><div class="eyebrow">Station 5 - On air</div>
+<h2>Signals every operator knows</h2><p>Short codes radio operators still use today. Tap play and hear each one.</p></div>
+<div class="signalGrid" id="signalGrid"></div></section>
+
+<div class="flatBand"><img class="flatImg" src="morsekit-flatlay.webp" alt="A vintage radio, headphones and a notebook of dots and dashes" onerror="this.style.display='none'">
+<div class="flatCopy"><div class="eyebrow">Why it still matters</div>
+<h2>When screens die, dots and dashes still work.</h2>
+<p>A torch, a car horn, tapping on a wall, blinking - anything that can make a short and a long signal can send Morse. That is why pilots, sailors and rescue teams still learn SOS first.</p>
+<div class="rowBtns"><button class="btn small" id="flatSos">Flash SOS on screen</button></div>
+</div></div>
+
+<section id="guides"><div class="secHead"><div class="eyebrow">Station 6 - The handbook</div>
+<h2>Plain-words guides</h2><p>Everything a beginner actually needs, without the jargon.</p></div>
+<div class="guideGrid" id="guideGrid"></div></section>
+
+<footer><b>MorseKit</b><br>Tap. Listen. Decode. - ... --- ...<br>
+Made as a free single-page app. Your practice, scores and saved messages stay in this browser only.<br>
+In a real emergency, call your local emergency number first - Morse is a backup, not a replacement.</footer>
+</div>
+<div id="toast"></div>
+<div id="coach"><div class="coachCard">
+<div class="eyebrow">Quick tour</div><h3 id="coachTitle"></h3><p id="coachText"></p>
