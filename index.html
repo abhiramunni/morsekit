@@ -515,3 +515,42 @@ $("#quizNext").addEventListener("click",function(){quiz.round++;newQuiz()});
 /* chart */
 var TUNES={A:"di-dah",B:"dah-di-di-dit",C:"dah-di-dah-dit",D:"dah-di-dit",E:"dit",F:"di-di-dah-dit",G:"dah-dah-dit",H:"di-di-di-dit",I:"di-dit",J:"di-dah-dah-dah",K:"dah-di-dah",L:"di-dah-di-dit",M:"dah-dah",N:"dah-dit",O:"dah-dah-dah",P:"di-dah-dah-dit",Q:"dah-dah-di-dah",R:"di-dah-dit",S:"di-di-dit",T:"dah",U:"di-di-dah",V:"di-di-di-dah",W:"di-dah-dah",X:"dah-di-di-dah",Y:"dah-di-dah-dah",Z:"dah-dah-di-dit"};
 function renderChart(){
+ $("#chartGrid").innerHTML=LETTERS.map(function(c){
+  var learned=state.learned.indexOf(c)>=0;
+  return '<button class="cell'+(learned?" learned":"")+'" data-cell="'+c+'"><b>'+c+'</b><span>'+CODE[c]+'</span><small>'+(TUNES[c]||"five signals")+'</small></button>';
+ }).join("");
+ Array.prototype.forEach.call(document.querySelectorAll("[data-cell]"),function(b){
+  b.addEventListener("click",function(){var c=b.getAttribute("data-cell");playText(c);markLearned(c);toast(c+" is "+CODE[c]+(TUNES[c]?" - "+TUNES[c]:""))});
+ });
+}
+/* signals */
+var SIGNALS=[
+ {name:"SOS",code:"... --- ...",text:"SOS",desc:"The universal distress signal. Sent as one flowing rhythm, not three separate letters. Any torch, horn or tapping can send it."},
+ {name:"CQ",code:"-.-. --.-",text:"CQ",desc:"Calling any station. A radio operator sends CQ to ask: is anyone out there listening?"},
+ {name:"73",code:"--... ...--",text:"73",desc:"Best regards. The warm sign-off at the end of almost every amateur radio contact."},
+ {name:"88",code:"---.. ---..",text:"88",desc:"Love and kisses. The affectionate cousin of 73, sent to someone special."},
+ {name:"DE",code:"-.. .",text:"DE",desc:"Means from. SOS DE TITANIC told rescuers exactly who was calling."},
+ {name:"QTH",code:"--.- - ....",text:"QTH",desc:"My location is... One of the Q-codes that let operators chat across language barriers."},
+ {name:"QSL",code:"--.- ... .-..",text:"QSL",desc:"I confirm receipt. The polite nod of the radio world: message received, understood."},
+ {name:"RST 599",code:".-. ... - / ..... ----. ----.",text:"RST 599",desc:"A perfect signal report: readability 5, strength 9, tone 9. The best compliment on air."}];
+$("#signalGrid").innerHTML=SIGNALS.map(function(s,i){
+ return '<div class="signal"><h3>'+esc(s.name)+'</h3><div class="code">'+esc(s.code)+'</div><p>'+esc(s.desc)+'</p>'+
+ '<div class="rowBtns"><button class="btn small line" data-signal="'+i+'">Play it</button></div></div>'}).join("");
+Array.prototype.forEach.call(document.querySelectorAll("[data-signal]"),function(b){
+ b.addEventListener("click",function(){playText(SIGNALS[Number(b.getAttribute("data-signal"))].text)});
+});
+/* guides */
+var GUIDES=[
+ {t:"The timing rules, in plain words",x:"A dash is three dots long. Leave one dot of silence between signals in a letter, three dots between letters, and seven dots between words. That spacing is the whole secret - it is how the listener knows where one letter ends."},
+ {t:"Why SOS looks like that",x:"SOS was chosen in 1906 not for the letters, but for the rhythm: three short, three long, three short is impossible to mistake for anything else, even through static, fear and a sinking ship. It is sent as one unbroken pattern."},
+ {t:"Learn by ear, not by eye",x:"Counting dots on a chart builds a slow translator in your head. Instead, hear each letter as a tune at a comfortable speed from day one - the Koch method. Ten minutes daily and most people copy plain words within a few weeks."},
+ {t:"Send SOS with anything",x:"Torch: three quick flashes, three long, three quick. Car horn, whistle, tapping a wall, even blinking - short, short, short, long, long, long, short, short, short. Pause, then repeat. In a real emergency call for help first; this is the backup."},
+ {t:"What WPM really means",x:"Words per minute is measured against the word PARIS, the standard reference. Beginners copy at 5-12 WPM, hobby operators chat at 15-25, and contest champions exceed 40. Slow and clean always beats fast and sloppy."},
+ {t:"Morse in your pocket today",x:"Amateur radio operators still chat in Morse daily, pilots still identify navigation beacons by their Morse letters, and phone flashlight apps blink SOS. A code from 1844 refuses to retire - because it works when nothing else does."}];
+$("#guideGrid").innerHTML=GUIDES.map(function(g){return '<div class="guide"><h3>'+esc(g.t)+'</h3><p>'+esc(g.x)+'</p></div>'}).join("");
+/* hero + flat SOS */
+$("#heroSos").addEventListener("click",function(){playText("SOS");toast("SOS: three dots, three dashes, three dots.")});
+$("#flatSos").addEventListener("click",function(){playText("SOS");toast("Watch the lamp near the translator - or listen: dit dit dit, dah dah dah, dit dit dit.")});
+/* boot */
+renderTarget();renderTranslate();renderMsgs();renderChart();newQuiz();renderStats();renderTap();save();
+</script></body></html>
