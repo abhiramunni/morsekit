@@ -327,3 +327,50 @@ function renderTap(){
  var m=tapMorseText();
  $("#tapMorse").textContent=m||"Your signal will appear here";
  var d=tapDecoded();
+ $("#tapText").textContent=d||"-";
+}
+function commitLetter(){
+ if(!tap.current)return;
+ tap.letters.push(tap.current);
+ var ch=REV[tap.current];tap.current="";
+ if(ch)markLearned(ch);
+ renderTap();
+}
+function keyDown(e){
+ if(e&&e.preventDefault)e.preventDefault();
+ if(tap.downAt)return;
+ clearTimeout(tap.commitTimer);
+ tap.downAt=Date.now();
+ $("#tapKey").classList.add("down");$("#keyLamp").classList.add("on");
+ tap.node=beepStart();
+}
+function keyUp(){
+ if(!tap.downAt)return;
+ var held=Date.now()-tap.downAt;tap.downAt=0;
+ $("#tapKey").classList.remove("down");$("#keyLamp").classList.remove("on");
+ beepStop(tap.node);tap.node=null;
+ tap.current+=held<220?".":"-";
+ state.tapped++;save();renderStats();renderTap();
+ clearTimeout(tap.commitTimer);
+ tap.commitTimer=setTimeout(commitLetter,900);
+}
+var tapKeyEl=$("#tapKey");
+tapKeyEl.addEventListener("pointerdown",keyDown);
+tapKeyEl.addEventListener("pointerup",keyUp);
+tapKeyEl.addEventListener("pointerleave",keyUp);
+tapKeyEl.addEventListener("pointercancel",keyUp);
+document.addEventListener("keydown",function(e){
+ var tag=(e.target&&e.target.tagName)||"";
+ if(e.code==="Space"&&tag!=="TEXTAREA"&&tag!=="INPUT"&&!e.repeat){keyDown(e)}
+});
+document.addEventListener("keyup",function(e){if(e.code==="Space")keyUp()});
+$("#tapSpace").addEventListener("click",function(){commitLetter();if(tap.letters.length&&tap.letters[tap.letters.length-1]!=="/")tap.letters.push("/");renderTap()});
+$("#tapBack").addEventListener("click",function(){if(tap.current)tap.current="";else tap.letters.pop();renderTap()});
+$("#tapClear").addEventListener("click",function(){tap.letters=[];tap.current="";renderTap();$("#targetVerdict").className="verdict"});
+$("#tapPlay").addEventListener("click",function(){commitLetter();var m=tapMorseText();if(m)playMorse(m);else toast("Tap the key first, then play it back.")});
+/* target words */
+var TARGETS=[
+ {w:"SOS",h:"The most famous signal in the world. Three dots, three dashes, three dots."},
+ {w:"HELLO",h:"The friendly opener. Listen for the four quick dots of H."},
+ {w:"CQ",h:"Calling any station - the radio way of saying is anyone out there?"},
+ {w:"73",h:"Best regards, in operator shorthand. Numbers are five signals each."},
