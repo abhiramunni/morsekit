@@ -233,3 +233,50 @@ In a real emergency, call your local emergency number first - Morse is a backup,
 <div id="toast"></div>
 <div id="coach"><div class="coachCard">
 <div class="eyebrow">Quick tour</div><h3 id="coachTitle"></h3><p id="coachText"></p>
+<div class="coachDots" id="coachDots"></div>
+<div class="rowBtns center"><button class="btn small line" id="coachSkip">Skip tour</button><button class="btn small" id="coachNext">Next</button></div>
+</div></div>
+<script>
+var CODE={A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----.","0":"-----",".":".-.-.-",",":"--..--","?":"..--..","'":".----.","!":"-.-.--","/":"-..-.","(":"-.--.",")":"-.--.-","&":".-...",":":"---...",";":"-.-.-.","=":"-...-","+":".-.-.","-":"-....-","_":"..--.-",'"':".-..-.","$":"...-..-","@":".--.-."};
+var REV={};Object.keys(CODE).forEach(function(k){REV[CODE[k]]=k});
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function encode(text){return String(text||"").toUpperCase().split(/\s+/).filter(Boolean).map(function(word){return word.split("").map(function(ch){return CODE[ch]||""}).filter(Boolean).join(" ")}).filter(Boolean).join(" / ")}
+function decode(morse){var clean=String(morse||"").trim().replace(/_/g,"-");if(!clean)return "";return clean.split(/\s*\/\s*|\s{3,}/).map(function(word){return word.trim().split(/\s+/).filter(Boolean).map(function(sym){return REV[sym]||"?"}).join("")}).join(" ")}
+function unitMs(){return Math.round(1200/Number($("#wpm").value||12))}
+var toastTimer=null;
+function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2600)}
+var KEY="morsekit-v1";
+var state={learned:[],best:0,tapped:0,targetScore:0,seen:false,samples:true,msgs:[
+ {text:"SOS",sample:true},{text:"HELLO",sample:true},{text:"73 BEST REGARDS",sample:true}]};
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved&&saved.msgs)state=saved}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+/* audio */
+var audioCtx=null,playTimers=[],playing=false;
+function beepStart(){try{
+ if(!audioCtx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;audioCtx=new AC()}
+ if(audioCtx.state==="suspended")audioCtx.resume();
+ var osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+ osc.frequency.value=620;osc.type="sine";gain.gain.value=0.0001;
+ osc.connect(gain);gain.connect(audioCtx.destination);osc.start();
+ gain.gain.exponentialRampToValueAtTime(0.22,audioCtx.currentTime+0.012);
+ return {osc:osc,gain:gain};
+}catch(e){return null}}
+function beepStop(node){if(!node)return;try{node.gain.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+0.02);node.osc.stop(audioCtx.currentTime+0.05)}catch(e){}}
+function stopPlay(){playTimers.forEach(clearTimeout);playTimers=[];playing=false;$("#flashDot").classList.remove("on");$("#keyLamp").classList.remove("on")}
+function playMorse(morse,onDone){
+ stopPlay();var unit=unitMs(),t=60;playing=true;
+ var words=String(morse||"").split(" / ");
+ words.forEach(function(word,wi){
+  word.split(" ").filter(Boolean).forEach(function(sym,si){
+   sym.split("").forEach(function(mark){
+    var dur=mark==="."?unit:unit*3;
+    (function(start,d){playTimers.push(setTimeout(function(){
+      var node=beepStart();$("#flashDot").classList.add("on");$("#keyLamp").classList.add("on");
+      playTimers.push(setTimeout(function(){beepStop(node);$("#flashDot").classList.remove("on");$("#keyLamp").classList.remove("on")},d));
+    },start))})(t,dur);
+    t+=dur+unit;
+   });
+   t+=unit*2;
+  });
+  t+=unit*4;
