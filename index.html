@@ -468,3 +468,50 @@ $("#eraseAll").addEventListener("click",function(){
  state={learned:[],best:0,tapped:0,targetScore:0,seen:true,samples:false,msgs:[]};
  eraseArmed=false;this.textContent="Erase everything";
  save();renderMsgs();renderStats();renderChart();tap.letters=[];tap.current="";renderTap();
+ toast("All practice data erased from this browser.");
+});
+$("#copySummary").addEventListener("click",function(){
+ copyText("MorseKit summary: ears know "+state.learned.length+"/36, best quiz streak "+state.best+", signals tapped "+state.tapped+", words sent "+state.targetScore+". SOS = ... --- ...","Summary copied.");
+});
+/* quiz */
+var LETTERS="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".split("");
+var quiz={answer:"E",round:1,score:0,streak:0,locked:false};
+function newQuiz(){
+ quiz.locked=false;
+ quiz.answer=LETTERS[Math.floor(Math.random()*LETTERS.length)];
+ var opts=[quiz.answer];
+ while(opts.length<4){var c=LETTERS[Math.floor(Math.random()*LETTERS.length)];if(opts.indexOf(c)<0)opts.push(c)}
+ opts.sort(function(){return Math.random()-0.5});
+ $("#quizOpts").innerHTML=opts.map(function(c){return '<button class="opt" data-opt="'+c+'">'+c+'</button>'}).join("");
+ Array.prototype.forEach.call(document.querySelectorAll("[data-opt]"),function(b){
+  b.addEventListener("click",function(){answerQuiz(b)});
+ });
+ $("#quizRound").textContent=quiz.round;
+ $("#quizScore").textContent=quiz.score;
+ $("#quizStreak").textContent=quiz.streak;
+ $("#quizVerdict").className="verdict";
+}
+function answerQuiz(btn){
+ if(quiz.locked)return;quiz.locked=true;
+ var picked=btn.getAttribute("data-opt"),v=$("#quizVerdict");
+ Array.prototype.forEach.call(document.querySelectorAll("[data-opt]"),function(b){
+  if(b.getAttribute("data-opt")===quiz.answer)b.classList.add("right");
+ });
+ if(picked===quiz.answer){
+  quiz.score++;quiz.streak++;
+  if(quiz.streak>state.best){state.best=quiz.streak;save()}
+  markLearned(quiz.answer);
+  v.className="verdict show good";
+  v.textContent="Correct. "+quiz.answer+" is "+CODE[quiz.answer]+" - hear it as one tune, not separate dots.";
+ }else{
+  btn.classList.add("wrong");quiz.streak=0;
+  v.className="verdict show bad";
+  v.textContent="That was "+quiz.answer+" ("+CODE[quiz.answer]+"), not "+picked+" ("+CODE[picked]+"). Press play and hear the difference.";
+ }
+ $("#quizScore").textContent=quiz.score;$("#quizStreak").textContent=quiz.streak;renderStats();
+}
+$("#quizPlay").addEventListener("click",function(){playText(quiz.answer)});
+$("#quizNext").addEventListener("click",function(){quiz.round++;newQuiz()});
+/* chart */
+var TUNES={A:"di-dah",B:"dah-di-di-dit",C:"dah-di-dah-dit",D:"dah-di-dit",E:"dit",F:"di-di-dah-dit",G:"dah-dah-dit",H:"di-di-di-dit",I:"di-dit",J:"di-dah-dah-dah",K:"dah-di-dah",L:"di-dah-di-dit",M:"dah-dah",N:"dah-dit",O:"dah-dah-dah",P:"di-dah-dah-dit",Q:"dah-dah-di-dah",R:"di-dah-dit",S:"di-di-dit",T:"dah",U:"di-di-dah",V:"di-di-di-dah",W:"di-dah-dah",X:"dah-di-di-dah",Y:"dah-di-dah-dah",Z:"dah-dah-di-dit"};
+function renderChart(){
