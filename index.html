@@ -280,3 +280,50 @@ function playMorse(morse,onDone){
    t+=unit*2;
   });
   t+=unit*4;
+ });
+ playTimers.push(setTimeout(function(){playing=false;if(onDone)onDone()},t+80));
+ return t;
+}
+function playText(text){return playMorse(encode(text))}
+/* intro + coach */
+var intro=$("#intro");
+function hideIntro(){intro.classList.add("hide");
+ if(!state.seen){setTimeout(function(){showCoach(0)},500)}}
+intro.addEventListener("click",hideIntro);
+setTimeout(hideIntro,state.seen?1400:3800);
+var COACH=[
+ {t:"1. Tap the brass key",x:"Quick press for a dot, hold for a dash. Pause and MorseKit reads your letter. Try sending SOS: dot dot dot, dash dash dash, dot dot dot."},
+ {t:"2. Translate anything",x:"Type words to get Morse, or paste Morse to read it. Press play to hear it, and slide the speed from slow practice to real operator pace."},
+ {t:"3. Train your ears",x:"The listening quiz plays one letter at a time. Hear it as a tune, tap your answer, and build a streak. Gold cards in the chart show what you know."}];
+var coachStep=0;
+function showCoach(i){coachStep=i;$("#coach").classList.add("show");
+ $("#coachTitle").textContent=COACH[i].t;$("#coachText").textContent=COACH[i].x;
+ $("#coachNext").textContent=i===COACH.length-1?"Start sending":"Next";
+ $("#coachDots").innerHTML=COACH.map(function(_,j){return '<i class="'+(j===i?"on":"")+'"></i>'}).join("")}
+function endCoach(){$("#coach").classList.remove("show");state.seen=true;save()}
+$("#coachNext").addEventListener("click",function(){if(coachStep<COACH.length-1)showCoach(coachStep+1);else endCoach()});
+$("#coachSkip").addEventListener("click",endCoach);
+/* tape */
+(function(){var s="... --- ... &nbsp; .... . .-.. .-.. --- &nbsp; - .... .- -. -.- / -.-- --- ..- &nbsp; ";$("#tapeTrack").innerHTML=s+s+s+s})();
+/* stats */
+function renderStats(){
+ $("#statLearned").textContent=state.learned.length+"/36";
+ $("#statBest").textContent=state.best;
+ $("#statTapped").textContent=state.tapped;
+ $("#statSaved").textContent=state.msgs.length;
+ $("#targetScore").textContent=state.targetScore;
+ $("#quizBest").textContent=state.best;
+ var pct=Math.round(state.learned.length/36*100);
+ $("#learnFill").style.width=pct+"%";
+ $("#learnNote").textContent=state.learned.length===0?"Hear letters in the chart and quiz below to fill this bar.":
+  "Your ears know "+state.learned.length+" of 36 letters and numbers ("+pct+"%). "+(state.learned.length>=36?"Full chart mastered - operator level.":"Keep going, one tune at a time.");
+}
+function markLearned(ch){if(/^[A-Z0-9]$/.test(ch)&&state.learned.indexOf(ch)<0){state.learned.push(ch);save();renderStats();renderChart()}}
+/* tap key */
+var tap={letters:[],current:"",downAt:0,node:null,commitTimer:null};
+function tapMorseText(){var parts=tap.letters.slice();if(tap.current)parts.push(tap.current);return parts.join(" ")}
+function tapDecoded(){return tap.letters.map(function(sym){return sym==="/"?" ":REV[sym]||"?"}).join("").replace(/\s+/g," ").trim()}
+function renderTap(){
+ var m=tapMorseText();
+ $("#tapMorse").textContent=m||"Your signal will appear here";
+ var d=tapDecoded();
